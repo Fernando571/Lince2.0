@@ -135,19 +135,86 @@ object Parser :
   def waitP: P[Program] =
     string("wait") *> sps *> expr.map(e => EqDiff(Map(),Some(e))) <* sps <* char(';')
 
-  def strmDef: P[Program] =
-    ((string("@keep") *> sps).?.with1 ~
-     (string("def") *> sps *> (varName <* sps <* string(":=") <* sps) ~ stream))
-      .map(res =>
-        val strm = res._2._2(res._1.isDefined)
-        StrAssign(res._2._1,strm)) 
+  //def strmDef: P[Program] =
+    //((string("@keep") *> sps).?.with1 ~
+      //(string("def") *> sps *> (varName <* sps <* string(":=") <* sps) ~ stream))
+      //.map{res =>
+        //val strm = res._2._2(res._1.isDefined)
+        //StrAssign(res._2._1,strm)} 
 
-  def stream: P[Boolean => Stream] =
+  
+  def strmDef: P[Program] =
+    (string("def") *> sps *>
+      ((varName <* sps <* string(":=") <* sps) ~ stream))
+      .map {
+        case (name, strm) => StrAssign(name, strm)
+      }
+
+  def stream: P[Stream] =
+    (char('[') *> sps *> (seqOrList <* sps <* char(';'))) |
+    (expr <* sps <* char(';')).map(e => ImpStream(e))
+
+  // Parses empty lists, lists of values and numerical ranges.
+  
+  def seqOrList: P[Stream] =
+
+    // Parser for closing the list
+    val closeBracket: P[Unit] =
+      (sps.with1 *> char(']')).void
+
+    // Empty list: []
+    val emptyList: P[Stream] =
+      closeBracket.as(LazyStream(Nil))
+
+    // Range with explicit step: [1,1.5,...,5] or [1,1.5,...]
+    val explicitStep: P[Stream] =
+      ((realnP ~
+        (sps *> char(',') *> sps *> realnP) ~
+        (sps *> char(',') *> sps *> string("...") *> sps *>
+          (char(',') *> sps *> realnP).?)) <* closeBracket)
+        .map {
+          case ((from, next), to) =>
+            RangeStream(from, to, next - from)
+        }
+
+    // Range with default step: [1,...,5] or [1,...]
+    val defaultStep: P[Stream] =
+      ((realnP ~
+        (sps *> char(',') *> sps *> string("...") *> sps *>
+          (char(',') *> sps *> realnP).?)) <* closeBracket)
+        .map {
+          case (from, to) =>
+            RangeStream(from, to, 1.0)
+        }
+
+    // List of values: [1,2,3]
+    val listOfValues: P[Stream] =
+      (realnP.repSep0(sps *> char(',') *> sps).with1 <*
+        closeBracket)
+        .map(values => LazyStream(values.toList))
+
+    emptyList |
+      explicitStep.backtrack |
+      defaultStep.backtrack |
+      listOfValues
+
+
+
+
+  //def strmDef: P[Program] =
+    //(string("def") *> sps *>
+      //(varName <* sps <* string(":=") <* sps) ~ stream)
+      //.map(res =>
+        //StrAssign(res._1, res._2(false))
+      //)
+
+
+  //def stream: P[Boolean => Stream] =
     // (char('[') *> realnP.repSep(sps *> char(',') *> sps) <* char(']') <* sps <* char(';'))
     //   .map(x => ListStrm(x.toList,false)) |
-    (char('[') *> sps *> (seqOrList <* sps <* char(';'))) |
-    (expr <* sps <* char(';'))
-      .map(e => kp => ImpStream(e,kp))
+    //(char('[') *> sps *> (seqOrList <* sps <* char(';'))) |
+    //(expr <* sps <* char(';'))
+      //.map(e => kp => ImpStream(e,kp))
 
   // parses either:
   //   a real number,
@@ -155,21 +222,21 @@ object Parser :
   //   a range of real numbers (e.g., `1.0,...,5.0`),
   //   a range of real numbers of real numbers with a step size (e.g., `1.0,1.5,...,5.0`), or
   //   an open-ended range of real numbers (e.g., `1.0,...` or `1.0,1.5,...`).
-  def seqOrList: P[Boolean => Stream] =
-    (char(']')).as(LazyStream(Nil,_)) |
-    (realnP.repSep0(sps *> char(',') *> sps).with1 <* char(']'))
-      .map(x => LazyStream(x.toList,_)).backtrack |
-    (realnP ~ (sps *> char(',') *> sps *> string("...") *> sps *>
-      (char(',') *> sps *> realnP).?) <* char(']'))
-      .map{
-        case (from,to) => RangeStream(from,to,1.0,_)
-      }.backtrack |
-    (realnP ~ (sps *> char(',') *> sps *> realnP) ~
-      (sps *> char(',') *> sps *> string("...") *> sps *>
-      (char(',') *> sps *> realnP).?) <* char(']'))
-      .map{
-        case ((from1,from2),to) => RangeStream(from1,to,from2-from1,_)
-      }
+  //def seqOrList: P[Boolean => Stream] =
+    //(char(']')).as(LazyStream(Nil,_)) |
+    //(realnP.repSep0(sps *> char(',') *> sps).with1 <* char(']'))
+      //.map(x => LazyStream(x.toList,_)).backtrack |
+    //(realnP ~ (sps *> char(',') *> sps *> string("...") *> sps *>
+      //(char(',') *> sps *> realnP).?) <* char(']'))
+      //.map{
+        //case (from,to) => RangeStream(from,to,1.0,_)
+      //}.backtrack |
+    //(realnP ~ (sps *> char(',') *> sps *> realnP) ~
+      //(sps *> char(',') *> sps *> string("...") *> sps *>
+      //(char(',') *> sps *> realnP).?) <* char(']'))
+      //.map{
+        //case ((from1,from2),to) => RangeStream(from1,to,from2-from1,_)
+      //}
 
     // (realnP ~ (sps *> char(',') *> sps *> string("...") *> sps *> char(',') *>
     //   sps *> realnP).?).map{
@@ -182,8 +249,16 @@ object Parser :
   def assign: P[String => Program] =
     (string(":=") *> sps *> expr <* sps <* char(';')).map(e => v => Assign(v,e))
 
+  //def strAssign: P[String => Program] =
+    //(string(":=") *> sps *> (char('[') *> sps *> seqOrList <* sps <* char(';'))).map(strm => v => StrAssign(v, strm(false)))
+  
+  
+  
   def strAssign: P[String => Program] =
-    (string(":=") *> sps *> (char('[') *> sps *> seqOrList <* sps <* char(';'))).map(strm => v => StrAssign(v, strm(false)))
+    (string(":=") *> sps *>
+      (char('[') *> sps *> seqOrList <* sps <* char(';'))).map(strm => v => StrAssign(v, strm))
+
+
 
   def diffEq: P[String => Program] =
     ((char('\'') *> sps *> char('=') *> sps *> expr <* sps) ~ // 1st expr

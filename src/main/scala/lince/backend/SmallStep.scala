@@ -131,12 +131,23 @@ object SmallStep extends SOS[Action, St]:
          * Otherwise replace it with the new stream.
          */
         st.s.get(name) match
+          case Some(existingStream) =>
+            Some(Action.NewStreams(name, existingStream) ->
+              st.copy(p = Skip))
 
-          case Some(existingStream) if existingStream.keep => Some(Action.NewStreams(name, stream) -> st.copy(
-              p = Skip))
-          case _ => Some(Action.NewStreams(name, stream) -> st.copy(
-              p = Skip,
-              s = st.s + (name -> stream)))
+          case None =>
+            Some(Action.NewStreams(name, stream) ->
+              st.copy(
+                p = Skip,
+                s = st.s + (name -> stream)
+              )
+            )
+
+          // case Some(existingStream) if existingStream.keep => Some(Action.NewStreams(name, stream) -> st.copy(
+              // p = Skip))
+          // case _ => Some(Action.NewStreams(name, stream) -> st.copy(
+              // p = Skip,
+              // s = st.s + (name -> stream)))
 
 
       // ------------------------------------------------------------

@@ -38,13 +38,19 @@ object Show:
     case Expr.Func(op, es) =>
       s"$op(${es.map(apply).mkString(", ")})"
 
-  def apply(s:Stream): String = s match
-    case ImpStream(e,k) => apply(e)+keep(s)
-    case LazyStream(l,k) => l.mkString("[",",","]")+keep(s)
-    case RangeStream(from,to,by,k) => s"[$from,..,${to.map(_.toString).getOrElse("inf")} by $by]"+keep(s)
-    case RandomStream(seed,k) => s"${seed % 1000}${if seed<1000 && seed> -1000 then "" else ".."}"//+keep(s)
-  private def keep(s:Stream): String = if s.keep then "@k" else ""
+  //def apply(s:Stream): String = s match
+    //case ImpStream(e,k) => apply(e)+keep(s)
+    //case LazyStream(l,k) => l.mkString("[",",","]")+keep(s)
+    //case RangeStream(from,to,by,k) => s"[$from,..,${to.map(_.toString).getOrElse("inf")} by $by]"+keep(s)
+    //case RandomStream(seed,k) => s"${seed % 1000}${if seed<1000 && seed> -1000 then "" else ".."}"//+keep(s)
+  //private def keep(s:Stream): String = if s.keep then "@k" else ""
   
+
+  def apply(s: Stream): String = s match
+    case ImpStream(e) => apply(e)
+    case LazyStream(l) => s"[${l.mkString(", ")}]"
+    case RangeStream(from, to, by) => s"[$from,...,${to.map(_.toString).getOrElse("inf")} by $by]"
+    case RandomStream(seed) => s"$seed % 1000${if seed < 1000 && seed > -1000 then "" else "..."}"
 
   def applyP(e: Expr): String = e match
     case Expr.Func(_,es) if es.size>1 => s"(${apply(e)})"

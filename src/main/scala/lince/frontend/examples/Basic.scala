@@ -74,19 +74,19 @@ object Basic:
 
   val streams: List[Example] = List(
     "Car speed - Stream"
-      -> "// Car speed using an acceleration stream\n@keep def acc := [0,1,2,3,4];\nv := 0;\np := 0;\na := acc;\n\nwhile true do {\n  p'=v, v'=a for 1;\n  a := acc;\n}\n---\nuntil 5"
+      -> "// Car speed using an acceleration stream\ndef acc := [0,1,2,3,4];\nv := 0;\np := 0;\na := acc;\n\nwhile true do {\n  p'=v, v'=a for 1;\n  a := acc;\n}\n---\nuntil 5"
       -> "Simulation of a car where the acceleration is obtained from a sequential stream. The velocity and position are computed using differential equations.",
 
     "Car speed - 5 runs"
-      -> "// Car speed with multiple executions\n@keep def acc := [0,1,2,3];\nv := 0;\np := 0;\na := acc;\n\nwhile true do {\n  p'=v, v'=a for 1;\n  a := acc;\n}\n---\nuntil 5\nruns 5"
+      -> "// Car speed with multiple executions\ndef acc := [0,1,2,3];\nv := 0;\np := 0;\na := acc;\n\nwhile true do {\n  p'=v, v'=a for 1;\n  a := acc;\n}\n---\nuntil 5\nruns 5"
       -> "Simulation of a car using an acceleration stream over five independent executions.",
 
     "Car speed - Increasing Acceleration - 30 runs"
-      -> "// Car speed with increasing acceleration\n@keep def acc := [1,2,...];\np := 0;\nv := 0;\n\nwhile true do {\n  p'=v, v'=acc for 1;\n}\n---\nuntil 3\nruns 30"
+      -> "// Car speed with increasing acceleration\ndef acc := [1,2,...];\np := 0;\nv := 0;\n\nwhile true do {\n  p'=v, v'=acc for 1;\n}\n---\nuntil 3\nruns 30"
       -> "Simulation of a car with an infinite stream of increasing acceleration values. Position and velocity are computed using differential equations over five executions.",
 
     "Car speed - Increasing Acceleration - 40 runs"
-      -> "// Car speed with increasing acceleration\n@keep def acc := [1,2,...];\np := 0;\nv := 0;\n\nwhile true do {\n  p'=v, v'=acc for 1;\n}\n---\nuntil 3\nruns 40"
+      -> "// Car speed with increasing acceleration\ndef acc := [1,2,...];\np := 0;\nv := 0;\n\nwhile true do {\n  p'=v, v'=acc for 1;\n}\n---\nuntil 3\nruns 40"
       -> "Simulation of a car with an infinite stream of increasing acceleration values. Position and velocity are computed using differential equations over five executions.",
 
     "Lamp"
