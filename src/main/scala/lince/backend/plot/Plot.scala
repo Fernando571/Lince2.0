@@ -162,10 +162,8 @@ object Plot:
     //if SmallStep.accepting(st3) || st == st3 then  res -> st2 // res + "## Finished"
     //else calcPlot(st3, stepSize, rkSamples, timePassed + (st2.t - st3.t), showCont, res, filter)
 
-    if SmallStep.accepting(st3) || st == st3 then
-      res -> st3
-    else
-      calcPlot(st3, stepSize, rkSamples, timePassed + (st2.t - st3.t), showCont, res, filter)
+    if SmallStep.accepting(st3) || st == st3 then res -> st3
+    else calcPlot(st3, stepSize, rkSamples, timePassed + (st2.t - st3.t), showCont, res, filter)
 
 
   def rearrange(p:Plot, axis:List[(String,String)]): List[Plot] =
